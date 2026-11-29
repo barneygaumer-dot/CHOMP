@@ -12,6 +12,33 @@
   **WolfPack Radio Engineering**
 </div>
 
+## 📻 Supported Radio Hardware
+
+> [!IMPORTANT]
+> **CHOMP currently supports ONLY the Radtel RT-860G.**
+>
+> Do not attempt to program other radio models with this release.
+> Compatibility with other models or firmware revisions is not guaranteed.
+
+| Manufacturer | Model | Support Status |
+|---|---|---|
+| Radtel | **RT-860G** | 🟢 Supported — Developer Alpha |
+| Baofeng | UV-5R | 🟡 Future development target |
+| Other manufacturers | TBD | ⚪ Under consideration |
+
+### Future Radio Support
+
+WolfPack Radio Engineering intends to explore support for additional
+radio manufacturers and models, including the popular Baofeng UV-5R.
+
+Additional radio support will depend on protocol research, hardware
+availability, independent verification and successful physical
+readback testing.
+
+No additional radio compatibility is currently claimed.
+
+---
+
 ## Radio programming with evidence, not guesswork
 
 CHOMP is a native Linux desktop application for reading, editing, validating and programming the Radtel RT-860G. Its design prioritizes preservation of unknown configuration bytes, independent verification of intended changes and physical readback after programming.
