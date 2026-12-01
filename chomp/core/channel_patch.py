@@ -1,7 +1,7 @@
 """Existing-channel edits only; no transport dependency."""
 import re
 from decimal import Decimal
-FIELDS={'rx_tone':(4,2),'rx_mhz':(6,4),'tx_mhz':(10,4),'tx_tone':(14,2),'name':(32,16)}
+FIELDS={'rx_tone':(4,2),'rx_mhz':(6,4),'tx_mhz':(10,4),'tx_tone':(14,2),'name':(32,16),'power':(16,1),'bandwidth':(3,1),'scan':(19,1)}
 def encode(field,v):
     if type(v) is not str: raise ValueError('Field must be text')
     if field=='name':
@@ -30,5 +30,13 @@ def patch_channels(data,plan):
         if data[i:i+48]==b'\xff'*48: raise ValueError('Empty channel')
         if type(changes) is not dict or not changes or not set(changes)<=FIELDS.keys(): raise ValueError('Unsupported channel fields')
         for field,v in changes.items():
-            start,size=FIELDS[field]; out[i+start:i+start+size]=encode(field,v)
+            start,size=FIELDS[field]
+            if field in ('power','bandwidth','scan'):
+                options={'power':('Low','High'),'bandwidth':('Wide','Narrow'),'scan':('Add','Remove')}[field]
+                if v not in options: raise ValueError('Invalid channel enum')
+                if field=='scan': out[i+start]=(out[i+start]&127)|(options.index(v)<<7)
+                else:
+                    if out[i+start] not in (0,1): raise ValueError('Invalid baseline enum')
+                    out[i+start]=options.index(v)
+            else: out[i+start:i+start+size]=encode(field,v)
     return bytes(out)

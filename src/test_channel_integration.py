@@ -10,7 +10,7 @@ class Tests(unittest.TestCase):
     def test_fields(self):
         p={'channels':{'1':dict(name='Test',rx_mhz='145.500000',tx_mhz='145.500000',rx_tone='141.3 Hz',tx_tone='D023N')}}; b=build(self.a,p); verify(self.a,b,self.report(b,p)); self.assertEqual(b[4112:4128],self.a[4112:4128]); self.assertEqual(b[4144:],self.a[4144:])
     def test_reject(self):
-        for k,c in [('2',{'name':'x'}),('1',{'power':'High'}),('1',{'rx_mhz':'1.000001'}),('1',{'rx_tone':'D999N'}),('01',{'name':'x'})]:
+        for k,c in [('2',{'name':'x'}),('1',{'power':'Turbo'}),('1',{'rx_mhz':'1.000001'}),('1',{'rx_tone':'D999N'}),('01',{'name':'x'})]:
             with self.subTest(k=k,c=c),self.assertRaises(ValueError): build(self.a,{'channels':{k:c}})
     def test_tamper(self):
         p={'channels':{'1':{'name':'X'}}}; b=bytearray(build(self.a,p)); b[4116]=0

@@ -22,13 +22,10 @@ SUPPORTED_FIELDS = {
     "tx_mhz",
     "rx_tone",
     "tx_tone",
+    "power", "bandwidth", "scan",
 }
 
-PROTECTED_FIELDS = {
-    "power",
-    "bandwidth",
-    "scan",
-}
+PROTECTED_FIELDS = set()
 
 ALL_FIELDS = SUPPORTED_FIELDS | PROTECTED_FIELDS | {
     "channel"
@@ -153,6 +150,11 @@ def patch_record(original_record, original, edited):
         "name": (32, 48, encode_name),
     }
 
+    encoders.update({
+        "power": (16,17,lambda v: bytes([("Low","High").index(v)])),
+        "bandwidth": (3,4,lambda v: bytes([("Wide","Narrow").index(v)])),
+        "scan": (19,20,lambda v: bytes([(original_record[19]&127)|(("Add","Remove").index(v)<<7)])),
+    })
     changes = []
 
     for field, (start, end, encoder) in encoders.items():
@@ -160,6 +162,8 @@ def patch_record(original_record, original, edited):
         if original[field] == edited[field]:
             continue
 
+        if field in ("power","bandwidth") and original_record[start] not in (0,1):
+            raise ValueError("Invalid baseline enum")
         encoded = encoder(edited[field])
 
         if len(encoded) != end - start:

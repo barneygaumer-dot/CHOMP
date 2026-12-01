@@ -67,13 +67,20 @@ def verify(original,actual,r):
         check(type(key) is str and re.fullmatch(r'[1-9][0-9]{0,3}',key) and int(key)<=1024,'Channel index')
         i=4096+(int(key)-1)*48
         check(original[i:i+48]!=b'\xff'*48,'Empty channel')
-        mapping={'rx_tone':(4,2),'rx_mhz':(6,4),'tx_mhz':(10,4),'tx_tone':(14,2),'name':(32,16)}
+        mapping={'rx_tone':(4,2),'rx_mhz':(6,4),'tx_mhz':(10,4),'tx_tone':(14,2),'name':(32,16),'power':(16,1),'bandwidth':(3,1),'scan':(19,1)}
         check(type(changes) is dict and changes and set(changes)<=mapping.keys(),'Channel fields')
         for field,v in changes.items():
             check(type(v) is str,'Channel value type')
             offset,size=mapping[field]
             raw=actual[i+offset:i+offset+size]
-            if field=='name':
+            if field in ('power','bandwidth','scan'):
+                options={'power':{'Low':0,'High':1},'bandwidth':{'Wide':0,'Narrow':1},'scan':{'Add':0,'Remove':128}}[field]
+                check(v in options,'Channel enum')
+                old=original[i+offset]
+                check(field=='scan' or old in (0,1),'Baseline enum')
+                expected=options[v] | ((old&127) if field=='scan' else 0)
+                check(raw==bytes([expected]),'Channel enum mismatch or protected bits changed')
+            elif field=='name':
                 check(all(ord(c)>=32 for c in v) and len(v.encode('gbk'))<=16,'Channel name')
                 check(raw.rstrip(b'\xff').decode('gbk')==v,'Channel name mismatch')
             elif field.endswith('_mhz'):

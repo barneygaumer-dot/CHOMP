@@ -22,6 +22,7 @@ FIELD_MAP = {
     "tx_mhz": (10, 14),
     "tx_tone": (14, 16),
     "name": (32, 48),
+    "power": (16,17), "bandwidth": (3,4), "scan": (19,20),
 }
 
 
@@ -72,6 +73,11 @@ def decode_field(record, field):
 
         return decode_tone(data)
 
+    if field in ("power","bandwidth"):
+        require(data[0] in (0,1), "Invalid channel enum")
+        return (("Low","High") if field=="power" else ("Wide","Narrow"))[data[0]]
+    if field == "scan":
+        return ("Add","Remove")[data[0] >> 7]
     if field == "name":
 
         return data.rstrip(b"\xff").decode("gbk")
@@ -191,6 +197,8 @@ def verify_candidate(directory, expected_changes=None):
             "Unexpected empty source record"
         )
 
+        if field == "scan":
+            require((old_record[19]&127)==(new_record[19]&127), "Protected scan byte bits changed")
         old_value = decode_field(old_record, field)
         new_value = decode_field(new_record, field)
 
